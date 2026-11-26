@@ -1,0 +1,141 @@
+clc;
+clear;
+close all;
+
+%% Microwave Transmission Line and Two-Port Network Analysis
+
+% Given Parameters
+Z0 = 50;                  % Characteristic impedance (Ohms)
+ZL = 75;                  % Load impedance (Ohms)
+f = linspace(1e9,10e9,500); % Frequency range (1-10 GHz)
+c = 3e8;                  % Speed of light
+l = 0.02;                 % Transmission line length (m)
+
+% Frequency dependent parameters
+lambda = c./f;
+beta = 2*pi./lambda;
+
+%% Reflection Coefficient
+
+Gamma_L = (ZL-Z0)/(ZL+Z0);
+
+% Input reflection coefficient
+S11 = Gamma_L .* exp(-1j*2.*beta.*l);
+
+%% Transmission Coefficient
+
+S21 = (1+S11)./2;
+
+%% Calculate S Parameters
+
+S12 = S21;
+S22 = S11;
+
+%% Magnitude of S Parameters
+
+S11_dB = 20*log10(abs(S11));
+S21_dB = 20*log10(abs(S21));
+S12_dB = 20*log10(abs(S12));
+S22_dB = 20*log10(abs(S22));
+
+%% Return Loss
+
+Return_Loss = -20*log10(abs(S11));
+
+%% Insertion Loss
+
+Insertion_Loss = -20*log10(abs(S21));
+
+%% VSWR Calculation
+
+VSWR = (1+abs(S11))./(1-abs(S11));
+
+%% Display Results
+
+fprintf('MICROWAVE TWO-PORT NETWORK ANALYSIS\n');
+
+fprintf('\nCharacteristic Impedance = %.2f Ohms\n',Z0);
+fprintf('Load Impedance = %.2f Ohms\n',ZL);
+fprintf('Line Length = %.3f m\n',l);
+
+fprintf('\nReflection Coefficient = %.4f\n',abs(Gamma_L));
+fprintf('Return Loss = %.2f dB\n',Return_Loss(1));
+fprintf('Insertion Loss = %.2f dB\n',Insertion_Loss(1));
+fprintf('VSWR = %.2f\n',VSWR(1));
+
+fprintf('\nS-Parameters at First Frequency:\n');
+fprintf('S11 = %.4f dB\n',S11_dB(1));
+fprintf('S21 = %.4f dB\n',S21_dB(1));
+fprintf('S12 = %.4f dB\n',S12_dB(1));
+fprintf('S22 = %.4f dB\n',S22_dB(1));
+
+%% Plot S11
+
+figure;
+
+plot(f/1e9,S11_dB,'LineWidth',2);
+
+title('Reflection Coefficient S11');
+xlabel('Frequency (GHz)');
+ylabel('Magnitude (dB)');
+grid on;
+
+%% Plot S21
+
+figure;
+
+plot(f/1e9,S21_dB,'LineWidth',2);
+
+title('Transmission Coefficient S21');
+xlabel('Frequency (GHz)');
+ylabel('Magnitude (dB)');
+grid on;
+
+%% Plot Return Loss
+
+figure;
+
+plot(f/1e9,Return_Loss,'LineWidth',2);
+
+title('Return Loss vs Frequency');
+xlabel('Frequency (GHz)');
+ylabel('Return Loss (dB)');
+grid on;
+
+%% Plot Insertion Loss
+
+figure;
+
+plot(f/1e9,Insertion_Loss,'LineWidth',2);
+
+title('Insertion Loss vs Frequency');
+xlabel('Frequency (GHz)');
+ylabel('Insertion Loss (dB)');
+grid on;
+
+%% Plot VSWR
+
+figure;
+
+plot(f/1e9,VSWR,'LineWidth',2);
+
+title('Voltage Standing Wave Ratio');
+xlabel('Frequency (GHz)');
+ylabel('VSWR');
+grid on;
+
+%% S-Parameter Comparison
+
+figure;
+
+plot(f/1e9,S11_dB,'LineWidth',2);
+hold on;
+plot(f/1e9,S21_dB,'LineWidth',2);
+
+title('S-Parameter Comparison');
+xlabel('Frequency (GHz)');
+ylabel('Magnitude (dB)');
+legend('S11','S21');
+grid on;
+
+fprintf('\nSimulation Completed Successfully!\n');
